@@ -7,8 +7,9 @@ import Bills from './components/Bills';
 import Budget from './components/Budget';
 import Simulator from './components/Simulator';
 import Settings from './components/Settings';
+import Survival from './components/Survival';
 
-const TABS = [['home', 'Ringkasan'], ['tx', 'Transaksi'], ['bill', 'Tagihan'], ['bud', 'Anggaran'], ['sim', 'Simulasi sisa uang'], ['set', 'Pengaturan']];
+const TABS = [['home', 'Ringkasan'], ['tx', 'Transaksi'], ['bill', 'Tagihan'], ['bud', 'Anggaran'], ['surv', 'Bertahan 7 hari'], ['sim', 'Simulasi sisa uang'], ['set', 'Pengaturan']];
 
 export default function App() {
   const { S, update, reset } = useStore();
@@ -20,10 +21,11 @@ export default function App() {
       <p className="sub">Atur uang dari gajian ke gajian, supaya cukup sampai akhir.</p>
       <Nav tabs={TABS} tab={tab} setTab={setTab} />
       <main>
-        {tab === 'home' && <Home {...P} />}
+        {tab === 'home' && <Home {...P} go={setTab} />}
         {tab === 'tx' && <Transactions {...P} />}
         {tab === 'bill' && <Bills {...P} />}
         {tab === 'bud' && <Budget {...P} />}
+        {tab === 'surv' && <Survival {...P} />}
         {tab === 'sim' && <Simulator {...P} />}
         {tab === 'set' && <Settings {...P} reset={reset} done={() => setTab('home')} />}
       </main>

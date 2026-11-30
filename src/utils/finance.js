@@ -55,3 +55,31 @@ export function tips(S, r) {
   t.push('Simpan dana darurat minimal 3x pengeluaran bulanan agar tidak kehabisan di tengah bulan.');
   return t;
 }
+
+// ===== Mode bertahan hidup 7 hari =====
+export const SURVIVAL_FLOOR = 25000; // batas minimum per hari (makan + transport)
+
+export function survivalPlan(S, bal, from, days = 7) {
+  const end = new Date(from.getFullYear(), from.getMonth(), from.getDate() + days);
+  const c = cycle(S, from);
+  // tagihan belum lunas yang jatuh tempo dalam 7 hari (termasuk yang sudah lewat)
+  let bills = 0; const billList = [];
+  [c, cycle(S, c.next)].forEach(cc => S.bills.forEach(b => {
+    const d = dueOf(b, cc);
+    if (!S.paid[billKey(b, cc)] && d < end) { bills += b.amt; billList.push({ name: b.name, amt: b.amt, date: d }); }
+  }));
+  const free = bal - bills;
+  const reserve = Math.max(0, Math.round(free * .1)); // 10% dana cadangan darurat
+  const usable = free - reserve;
+  const perDay = usable / days;
+  const daysToPay = Math.round((c.next - from) / 864e5);
+  const floorDays = Math.floor(Math.max(0, free) / SURVIVAL_FLOOR);
+  const lvl = usable < 0 ? 'bad' : perDay >= 40000 ? 'ok' : perDay >= SURVIVAL_FLOOR ? 'warn' : 'bad';
+  const rows = []; let left = Math.max(0, usable);
+  for (let i = 0; i < days; i++) {
+    const d = new Date(from.getFullYear(), from.getMonth(), from.getDate() + i);
+    left -= Math.max(0, perDay);
+    rows.push({ key: iso(d), date: d, quota: Math.max(0, perDay), left: Math.max(0, left) });
+  }
+  return { days, bills, billList, reserve, usable, perDay, daysToPay, floorDays, lvl, rows };
+}

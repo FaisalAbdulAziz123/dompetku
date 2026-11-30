@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 
 const KEY = 'dompetku-v1';
-const INIT = { income: 0, payday: 25, start: 0, tx: [], bills: [], budget: {}, paid: {} };
+const INIT = { income: 0, payday: 25, start: 0, tx: [], bills: [], budget: {}, paid: {}, survDone: {} };
 
 export function useStore() {
   const [S, setS] = useState(() => {
